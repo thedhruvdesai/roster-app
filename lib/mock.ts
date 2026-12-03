@@ -60,6 +60,18 @@ export const BORDER_MON_WED: RecurringShift = {
   active: true,
 };
 
+/** Added Dec 2026: wall & floor tiling. $36.50/h base; pay cycle, payment method and sites still placeholders. */
+export const PIERIS_EMPLOYER: Employer = {
+  id: "emp_pieris",
+  name: "Pieris Pty Ltd",
+  code: "PIERIS",
+  color: "violet",
+  defaultRate: 36.5,
+  payCycle: "weekly",
+  paymentType: "payroll",
+  sites: [],
+};
+
 export const DEFAULT_EMPLOYERS: Employer[] = [
   {
     id: "emp_border",
@@ -118,6 +130,7 @@ export const DEFAULT_EMPLOYERS: Employer[] = [
   SAI_EMPLOYER,
   PSG_EMPLOYER,
   JR_EMPLOYER,
+  PIERIS_EMPLOYER,
 ];
 
 /** Week the fixed roster starts from (Mon 28/09/2026) */
