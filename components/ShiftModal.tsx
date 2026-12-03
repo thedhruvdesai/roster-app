@@ -1,8 +1,8 @@
 "use client";
 
-import { AlertTriangle, Calculator, CalendarPlus, Moon, Trash2, X } from "lucide-react";
+import { AlertTriangle, Calculator, CalendarPlus, ChevronLeft, ChevronRight, Moon, Trash2, X } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import { addDays, fmtAU, fmtDow, isValidTime, todayISO } from "@/lib/dates";
+import { addDays, fmtAU, fmtDayNum, fmtDow, isValidTime, todayISO } from "@/lib/dates";
 import {
   LONG_SHIFT_HOURS,
   MIN_REST_HOURS,
@@ -14,6 +14,7 @@ import {
 import { isWeekend, resolveRate, resolveRates, useRoster } from "@/lib/store";
 import { deleteShiftWithUndo } from "@/lib/actions";
 import { toast } from "@/lib/toast";
+import { copyShiftToDay } from "@/lib/actions";
 import { addShiftToCalendar, googleCalendarUrl } from "@/lib/reminders";
 import type { ISODate, PaymentStatus, Shift } from "@/lib/types";
 import { PAYMENT_STATUS_LABEL } from "@/lib/types";
@@ -499,7 +500,34 @@ export function ShiftModal({ open, shift, defaultDate, onClose }: Props) {
         </div>
 
         {shift && (
-          <div className="hairline-t flex items-center gap-2 px-4 pt-2">
+          <div className="hairline-t grid grid-cols-2 gap-2 px-4 pt-3">
+            {([-1, 1] as const).map((off) => {
+              const day = addDays(shift.date, off);
+              return (
+                <button
+                  key={off}
+                  type="button"
+                  onClick={() => {
+                    copyShiftToDay(shift.id, off);
+                    onClose();
+                  }}
+                  className="flex h-12 items-center justify-center gap-1.5 rounded-xl bg-zinc-800 px-2 text-[14px] font-semibold text-zinc-50 active:opacity-70"
+                >
+                  {off < 0 && <ChevronLeft size={17} className="shrink-0" />}
+                  <span className="leading-tight">
+                    Copy to {off < 0 ? "prev" : "next"} day
+                    <span className="block text-[12px] font-medium text-zinc-400">
+                      {fmtDow(day)} {fmtDayNum(day)}
+                    </span>
+                  </span>
+                  {off > 0 && <ChevronRight size={17} className="shrink-0" />}
+                </button>
+              );
+            })}
+          </div>
+        )}
+        {shift && (
+          <div className="flex items-center gap-2 px-4 pt-2">
             <button
               type="button"
               onClick={() => addShiftToCalendar(shift, employers, reminders.lead)}

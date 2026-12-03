@@ -112,7 +112,14 @@ export const useRoster = create<RosterState>()(
         const src = get().shifts.find((x) => x.id === id);
         if (!src) return null;
         const { id: _i, createdAt: _c, updatedAt: _u, recurringId: _r, customised: _cu, ...rest } = src;
-        return get().addShift({ ...rest, date: addDays(src.date, dayOffset), status: "scheduled" });
+        const date = addDays(src.date, dayOffset);
+        // Employers with a separate weekend rate get the right rate for the new day (award-rated shifts split by hours anyway)
+        const emp = get().employers.find((e) => e.id === src.employerId);
+        const hourlyRate =
+          !src.rates && emp?.weekendRate != null && src.hourlyRate === resolveRate(get().employers, src.employerId, src.site, src.date)
+            ? resolveRate(get().employers, src.employerId, src.site, date)
+            : src.hourlyRate;
+        return get().addShift({ ...rest, hourlyRate, date, status: "scheduled" });
       },
       setShiftStatus: (ids, status) =>
         set((s) => ({

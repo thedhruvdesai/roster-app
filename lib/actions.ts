@@ -18,13 +18,24 @@ export function deleteShiftWithUndo(id: string) {
   });
 }
 
-export function duplicateShiftToNextDay(id: string) {
+/** Copies a shift to another day (offset in days, e.g. -1 or +1) as a new scheduled shift, with Undo */
+export function copyShiftToDay(id: string, offset: number) {
   const { shifts, duplicateShift, deleteShift } = useRoster.getState();
   const shift = shifts.find((s) => s.id === id);
-  if (!shift) return;
-  const newId = duplicateShift(id, 1);
-  const d = addDays(shift.date, 1);
-  if (newId) toast(`Copied to ${fmtDow(d)} ${fmtDayNum(d)}`, { label: "Undo", run: () => deleteShift(newId) });
+  if (!shift) return null;
+  const d = addDays(shift.date, offset);
+  const clash = shifts.some((s) => s.date === d && s.start === shift.start && s.employerId === shift.employerId);
+  const newId = duplicateShift(id, offset);
+  if (newId)
+    toast(`${clash ? "Copied (already had one at this time) " : "Copied"} to ${fmtDow(d)} ${fmtDayNum(d)}`, {
+      label: "Undo",
+      run: () => deleteShift(newId),
+    });
+  return newId;
+}
+
+export function duplicateShiftToNextDay(id: string) {
+  copyShiftToDay(id, 1);
 }
 
 export function setStatusWithToast(ids: string[], status: PaymentStatus) {
